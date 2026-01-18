@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>汇友掌中宝 - 交易策略平台</title>
+    <meta name="description" content="您的掌上汇友助手">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="汇友掌中宝">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- App Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512x512.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="icon-512x512.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #f39c12;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --light-bg: #ecf0f1;
+            --dark-bg: #1a252f;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        /* Login and Register Screens */
+        .auth-screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .auth-screen.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* App Screens */
+        .app-screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            background: white;
+            padding-bottom: 70px;
+            animation: fadeInUp 0.3s ease;
+        }
+        
+        .app-screen.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .menu-toggle {
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .app-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .header-actions span {
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        /* Sidebar Menu */
+        .sidebar {
+            position: fixed;
+            left: -300px;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--dark-bg);
+            color: white;
+            z-index: 1000;
+            transition: left 0.3s ease;
+            padding: 20px 0;
+        }
+        
+        .sidebar.open {
+            left: 0;
+        }
+        
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        
+        .sidebar-header h3 {
+            color: var(--accent-color);
+            font-size: 24px;
+        }
+        
+        .menu-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .menu-item i {
+            font-size: 20px;
+            width: 25px;
+            color: var(--accent-color);
+        }
+        
+        /* Auth Screens (Login and Register) */
+        .auth-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .auth-screen.active {
+            display: flex;
+        }
+        
+        /* Login Screen */
+        .login-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+        
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-logo h2 {
+            color: var(--primary-color);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .login-logo p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .login-footer a {
+            color: var(--secondary-color);
+            text-decoration: none;
+        }
+        
+        /* Register Screen */
+        .register-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+        
+        .verification-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .verification-group .form-control {
+            flex: 1;
+        }
+        
+        .btn-verification {
+            padding: 12px 15px;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        
+        /* Recharge Screen */
+        .amount-btn {
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: var(--primary-color);
+        }
+        
+        .amount-btn.selected {
+            border-color: var(--secondary-color);
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--secondary-color);
+        }
+        
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .payment-option.selected {
+            border-color: var(--secondary-color);
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        .payment-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .payment-info {
+            flex: 1;
+        }
+        
+        .payment-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .payment-desc {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        
+        .payment-summary {
+            background: var(--light-bg);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--primary-color);
+        }
+        
+        .summary-item span:last-child {
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        
+        /* VIP Screen */
+        .vip-container {
+            padding: 15px;
+        }
+        
+        .vip-banner {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3);
+        }
+        
+        .vip-banner h3 {
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+        
+        .vip-banner p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .vip-packages {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .vip-package {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .vip-package:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .vip-package.selected {
+            border-color: #f093fb;
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%);
+        }
+        
+        .vip-package.recommended {
+            border-color: #f093fb;
+        }
+        
+        .recommended-badge {
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .package-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .package-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .package-tag {
+            background: var(--accent-color);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .package-price {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .price-amount {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .price-unit {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .price-save {
+            background: #e3f2fd;
+            color: var(--secondary-color);
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .package-features {
+            margin-bottom: 15px;
+        }
+        
+        .feature-item {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .feature-item::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .btn-vip-select {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            border: 2px solid var(--secondary-color);
+            border-radius: 10px;
+            color: var(--secondary-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-vip-select:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .vip-package.selected .btn-vip-select {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-color: transparent;
+            color: white;
+        }
+        
+        /* Market Seat Screen */
+        .market-seat-container {
+            padding: 15px;
+        }
+        
+        .seat-packages {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .seat-package {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .seat-package:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .seat-package.selected {
+            border-color: var(--secondary-color);
+            background: rgba(52, 152, 219, 0.05);
+        }
+        
+        .seat-package.recommended {
+            border-color: var(--accent-color);
+        }
+        
+        .btn-seat-select {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            border: 2px solid var(--secondary-color);
+            border-radius: 10px;
+            color: var(--secondary-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-seat-select:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .seat-package.selected .btn-seat-select {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        /* Tab Navigation */
+        .tab-container {
+            background: white;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tab-nav::-webkit-scrollbar {
+            height: 3px;
+        }
+        
+        .tab-nav::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 3px;
+        }
+        
+        .tab-item {
+            padding: 8px 16px;
+            background: var(--light-bg);
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--primary-color);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+        
+        .tab-item:hover {
+            background: rgba(52, 152, 219, 0.1);
+            border-color: var(--secondary-color);
+        }
+        
+        .tab-item.active {
+            background: var(--secondary-color);
+            border-color: var(--secondary-color);
+            color: white;
+        }
+        
+        /* Home Screen */
+        .chart-container {
+            padding: 8px;
+            background: var(--light-bg);
+            border-radius: 8px;
+            margin: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            max-height: 250px;
+            overflow: hidden;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .chart-header h4 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .chart-controls {
+            display: flex;
+            gap: 3px;
+        }
+        
+        .chart-controls select {
+            padding: 2px 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 10px;
+        }
+        
+        .price-info {
+            display: flex;
+            justify-content: space-around;
+            padding: 5px;
+            background: white;
+            border-radius: 6px;
+            margin: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .price-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .price-item .label {
+            font-size: 8px;
+            color: #7f8c8d;
+            margin-bottom: 1px;
+        }
+        
+        .price-item .value {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .price-item .value.up {
+            color: var(--success-color);
+        }
+        
+        .price-item .value.down {
+            color: var(--danger-color);
+        }
+        
+        /* Strategy List */
+        .strategy-list {
+            padding: 15px;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .strategy-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .strategy-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+        
+        .strategy-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .strategy-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .strategy-badge {
+            background: var(--accent-color);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+        
+        .strategy-desc {
+            color: #7f8c8d;
+            font-size: 13px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .strategy-params {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .param-item {
+            background: var(--light-bg);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+        
+        .param-label {
+            font-size: 11px;
+            color: #7f8c8d;
+        }
+        
+        .param-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .strategy-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .btn-strategy {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 25px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .strategy-warning {
+            font-size: 11px;
+            color: var(--accent-color);
+            font-style: italic;
+        }
+        
+        /* Strategy Parameter Form */
+        .param-form {
+            padding: 20px;
+        }
+        
+        .account-selector {
+            background: var(--light-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .account-selector h5 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .account-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .account-option.selected {
+            border-color: var(--secondary-color);
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        .account-balance {
+            font-size: 12px;
+            color: var(--success-color);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .min-balance-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #856404;
+            font-size: 14px;
+        }
+        
+        .min-balance-warning strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        /* Order Management */
+        .order-list {
+            padding: 15px;
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .order-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .order-status.running {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .order-status.stopped {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .order-action-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .btn-toggle {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-toggle.start {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .btn-toggle.stop {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-delete {
+            background: #95a5a6;
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        /* Personal Center */
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: var(--primary-color);
+        }
+        
+        .profile-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .profile-email {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .vip-badge {
+            background: var(--accent-color);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        
+        .profile-menu {
+            padding: 20px;
+        }
+        
+        .profile-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        .profile-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .profile-item-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .profile-item-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+        }
+        
+        .icon-vip { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .icon-recharge { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .icon-settings { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .icon-logout { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        
+        /* Account Management */
+        .account-list {
+            padding: 15px;
+        }
+        
+        .account-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .account-number {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .account-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .account-balance-info {
+            background: var(--light-bg);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .balance-label {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        
+        .balance-amount {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--success-color);
+        }
+        
+        .account-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .btn-account {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-account.delete {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-add-account {
+            width: calc(100% - 30px);
+            margin: 15px;
+            padding: 15px;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        /* Strategy Guide Table */
+        .strategy-guide {
+            padding: 15px;
+        }
+        
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .guide-table {
+            width: 100%;
+            background: white;
+        }
+        
+        .guide-table th {
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 8px;
+            font-size: 12px;
+            text-align: center;
+        }
+        
+        .guide-table td {
+            padding: 10px 8px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            font-size: 11px;
+        }
+        
+        .guide-table .status-ok {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .guide-table .status-stop {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+        
+        .guide-table .status-conditional {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: all 0.3s;
+        }
+        
+        .nav-item.active {
+            color: var(--secondary-color);
+        }
+        
+        .nav-item i {
+            font-size: 24px;
+            margin-bottom: 3px;
+        }
+        
+        .nav-item span {
+            font-size: 11px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 480px) {
+            .app-container {
+                max-width: 100%;
+            }
+            
+            .bottom-nav {
+                max-width: 100%;
+            }
+            
+            .strategy-params {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="auth-screen active">
+            <div class="login-card">
+                <div class="login-logo">
+                    <h2>🤖 汇友掌中宝</h2>
+                    <p>智能交易策略平台</p>
+                </div>
+                <div class="form-group">
+                    <label>邮箱地址</label>
+                    <input type="email" class="form-control" placeholder="请输入邮箱地址" id="loginEmail">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" class="form-control" placeholder="请输入密码" id="loginPassword">
+                </div>
+                <button class="btn-primary" onclick="handleLogin()">登录</button>
+                <div class="login-footer">
+                    还没有账号？<a href="javascript:void(0)" onclick="event.preventDefault(); showAuthScreen('registerScreen');">立即注册</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Register Screen -->
+        <div id="registerScreen" class="auth-screen">
+            <div class="register-card">
+                <div class="login-logo">
+                    <h2>注册账号</h2>
+                    <p>创建您的汇友掌中宝账户</p>
+                </div>
+                <div class="form-group">
+                    <label>手机号码</label>
+                    <input type="tel" class="form-control" placeholder="请输入11位手机号" id="registerPhone" maxlength="11" oninput="this.value = this.value.replace(/\D/g, '')">
+                </div>
+                <div class="form-group">
+                    <label>邮箱地址</label>
+                    <input type="email" class="form-control" placeholder="请输入邮箱地址" id="registerEmail">
+                </div>
+                <div class="form-group">
+                    <label>验证码</label>
+                    <div class="verification-group">
+                        <input type="text" class="form-control" placeholder="请输入验证码" id="registerCode">
+                        <button class="btn-verification" onclick="sendVerificationCode()">获取验证码</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>设置密码</label>
+                    <input type="password" class="form-control" placeholder="至少6位字符" id="registerPassword">
+                </div>
+                <div class="form-group">
+                    <label>确认密码</label>
+                    <input type="password" class="form-control" placeholder="再次输入密码" id="confirmPassword">
+                </div>
+                <button class="btn-primary" onclick="handleRegister()">注册</button>
+                <div class="login-footer">
+                    已有账号？<a href="javascript:void(0)" onclick="event.preventDefault(); showAuthScreen('loginScreen');">立即登录</a>
+                </div>
+            </div>
+        </div>
+        <div id="homeScreen" class="app-screen">
+            <div class="app-header">
+                <div class="menu-toggle" onclick="toggleSidebar()">☰</div>
+                <div class="app-title">汇友掌中宝</div>
+                <div class="header-actions">
+                    <span onclick="showScreen('orderScreen')">📋</span>
+                    <span onclick="showScreen('profileScreen')">👤</span>
+                </div>
+            </div>
+            
+            <div class="tab-container">
+                <div class="tab-nav">
+                    <div class="tab-item active" onclick="selectTimeframe(this, 'M1')">M1</div>
+                    <div class="tab-item" onclick="selectTimeframe(this, 'M5')">M5</div>
+                    <div class="tab-item" onclick="selectTimeframe(this, 'M15')">M15</div>
+                    <div class="tab-item" onclick="selectTimeframe(this, 'M30')">M30</div>
+                    <div class="tab-item" onclick="selectTimeframe(this, 'H1')">H1</div>
+                    <div class="tab-item" onclick="selectTimeframe(this, 'H4')">H4</div>
+                    <div class="tab-item" onclick="selectTimeframe(this, 'D1')">D1</div>
+                </div>
+            </div>
+            
+            <div class="tab-container">
+                <div class="tab-nav">
+                    <div class="tab-item active" onclick="selectSymbol(this, 'EURUSD')">EURUSD</div>
+                    <div class="tab-item" onclick="selectSymbol(this, 'GBPUSD')">GBPUSD</div>
+                    <div class="tab-item" onclick="selectSymbol(this, 'USDJPY')">USDJPY</div>
+                    <div class="tab-item" onclick="selectSymbol(this, 'XAUUSD')">XAUUSD</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h4>实时行情</h4>
+                    <div style="font-size:10px;color:#7f8c8d;">
+                        <span id="currentTimeframe">M30</span> · <span id="currentSymbol">EURUSD</span>
+                    </div>
+                </div>
+                <canvas id="priceChart" height="150"></canvas>
+            </div>
+            
+            <div class="price-info">
+                <div class="price-item">
+                    <div class="label">当前价格</div>
+                    <div class="value up" id="currentPrice">1.0856</div>
+                </div>
+                <div class="price-item">
+                    <div class="label">涨跌幅</div>
+                    <div class="value up" id="priceChange">+0.23%</div>
+                </div>
+                <div class="price-item">
+                    <div class="label">最高价</div>
+                    <div class="value" id="highPrice">1.0878</div>
+                </div>
+                <div class="price-item">
+                    <div class="label">最低价</div>
+                    <div class="value" id="lowPrice">1.0842</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Strategy Screen -->
+        <div id="strategyScreen" class="app-screen">
+            <div class="app-header">
+                <div class="menu-toggle" onclick="toggleSidebar()">☰</div>
+                <div class="app-title">汇金智能</div>
+                <div class="header-actions">
+                    <span onclick="showScreen('orderScreen')">📋</span>
+                </div>
+            </div>
+            
+            <div class="strategy-list">
+                <h3 class="section-title">策略列表</h3>
+                
+                <div class="strategy-card" onclick="showStrategyParams('智能风火轮')">
+                    <div class="strategy-header">
+                        <span class="strategy-name">智能风火轮</span>
+                        <span class="strategy-badge">推荐</span>
+                    </div>
+                    <div class="strategy-desc">
+                        稳健型策略，适合长期持有。通过趋势跟踪和风险控制实现稳定收益。
+                    </div>
+                    <div class="strategy-params">
+                        <div class="param-item">
+                            <div class="param-label">最低资金</div>
+                            <div class="param-value">$10,000</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">推荐时区</div>
+                            <div class="param-value">H1</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">风险等级</div>
+                            <div class="param-value">中等</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">收益预期</div>
+                            <div class="param-value">5-10%/月</div>
+                        </div>
+                    </div>
+                    <div class="strategy-footer">
+                        <span class="strategy-warning">注意：避开大数据行情和长假</span>
+                        <button class="btn-strategy">下单</button>
+                    </div>
+                </div>
+                
+                <div class="strategy-card" onclick="showStrategyParams('智能火尖枪')">
+                    <div class="strategy-header">
+                        <span class="strategy-name">智能火尖枪</span>
+                        <span class="strategy-badge">热门</span>
+                    </div>
+                    <div class="strategy-desc">
+                        震荡型策略，在市场波动较小时获得收益，需要避开单边行情。
+                    </div>
+                    <div class="strategy-params">
+                        <div class="param-item">
+                            <div class="param-label">最低资金</div>
+                            <div class="param-value">$10,000</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">推荐时区</div>
+                            <div class="param-value">M1</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">风险等级</div>
+                            <div class="param-value">中高</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">收益预期</div>
+                            <div class="param-value">8-15%/月</div>
+                        </div>
+                    </div>
+                    <div class="strategy-footer">
+                        <span class="strategy-warning">注意：震荡系统，避开单边行情</span>
+                        <button class="btn-strategy">下单</button>
+                    </div>
+                </div>
+                
+                <div class="strategy-card" onclick="showStrategyParams('智能混天绫')">
+                    <div class="strategy-header">
+                        <span class="strategy-name">智能混天绫</span>
+                        <span class="strategy-badge">激进</span>
+                    </div>
+                    <div class="strategy-desc">
+                        单边型策略，在趋势性行情中获利，需要避开震荡市场。
+                    </div>
+                    <div class="strategy-params">
+                        <div class="param-item">
+                            <div class="param-label">最低资金</div>
+                            <div class="param-value">$2,000</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">推荐时区</div>
+                            <div class="param-value">M15</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">风险等级</div>
+                            <div class="param-value">高</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">收益预期</div>
+                            <div class="param-value">10-20%/月</div>
+                        </div>
+                    </div>
+                    <div class="strategy-footer">
+                        <span class="strategy-warning">注意：单边系统，避开震荡行情</span>
+                        <button class="btn-strategy">下单</button>
+                    </div>
+                </div>
+                
+                <div class="strategy-card" onclick="showStrategyParams('智能封神')">
+                    <div class="strategy-header">
+                        <span class="strategy-name">智能封神</span>
+                        <span class="strategy-badge">稳定</span>
+                    </div>
+                    <div class="strategy-desc">
+                        全天候策略，可在各种市场条件下运行，适合长期稳定收益。
+                    </div>
+                    <div class="strategy-params">
+                        <div class="param-item">
+                            <div class="param-label">最低资金</div>
+                            <div class="param-value">$2,000</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">推荐时区</div>
+                            <div class="param-value">M30</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">风险等级</div>
+                            <div class="param-value">中低</div>
+                        </div>
+                        <div class="param-item">
+                            <div class="param-label">收益预期</div>
+                            <div class="param-value">3-8%/月</div>
+                        </div>
+                    </div>
+                    <div class="strategy-footer">
+                        <span class="strategy-warning">注意：可全程开启，长假日前关闭</span>
+                        <button class="btn-strategy">下单</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Strategy Params Screen -->
+        <div id="strategyParamsScreen" class="app-screen">
+            <div class="app-header">
+                <div class="menu-toggle" onclick="showScreen('strategyScreen')">←</div>
+                <div class="app-title" id="strategyTitle">策略参数设置</div>
+                <div class="header-actions"></div>
+            </div>
+            
+            <div class="param-form">
+                <div class="min-balance-warning">
+                    <strong>⚠️ 资金要求提醒</strong>
+                    <span id="minBalanceText">账户资金低于$100无法运行此策略！</span>
+                </div>
+                
+                <div class="account-selector">
+                    <h5>选择交易账号</h5>
+                    <div class="account-option selected" onclick="selectAccount(this, 1)">
+                        <div>
+                            <div style="font-weight:bold;">MT4-12345678</div>
+                            <div class="account-balance">余额: $15,000</div>
+                        </div>
+                        <input type="radio" name="account" checked>
+                    </div>
+                    <div class="account-option" onclick="selectAccount(this, 2)">
+                        <div>
+                            <div style="font-weight:bold;">MT4-87654321</div>
+                            <div class="account-balance">余额: $5,000</div>
+                        </div>
+                        <input type="radio" name="account">
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>交易品种</label>
+                        <select class="form-control" id="paramSymbol">
+                            <option value="EURUSD">EURUSD</option>
+                            <option value="GBPUSD">GBPUSD</option>
+                            <option value="USDJPY">USDJPY</option>
+                            <option value="XAUUSD">XAUUSD</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>时间周期</label>
+                        <select class="form-control" id="paramTimeframe">
+                            <option value="M1">M1</option>
+                            <option value="M5">M5</option>
+                            <option value="M15">M15</option>
+                            <option value="M30" selected>M30</option>
+                            <option value="H1">H1</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>手数设置</label>
+                        <input type="number" class="form-control" id="paramLots" value="0.1" min="0.01" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>止损点数</label>
+                        <input type="number" class="form-control" id="paramStopLoss" value="50" min="10">
+                    </div>
+                    <div class="form-group">
+                        <label>止盈点数</label>
+                        <input type="number" class="form-control" id="paramTakeProfit" value="100" min="10">
+                    </div>
+                    <div class="form-group">
+                        <label>最大持仓</label>
+                        <input type="number" class="form-control" id="paramMaxPositions" value="3" min="1">
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="submitStrategyOrder()">提交订单</button>
+            </div>
+        </div>
+        
+        <!-- Order Screen -->
+        <div id="orderScreen" class="app-screen">
+            <div class="app-header">
+                <div class="menu-toggle" onclick="toggleSidebar()">☰</div>
+                <div class="app-title">订单管理</div>
+                <div class="header-actions"></div>
+            </div>
+            
+            <div class="order-list">
+                <h3 class="section-title">策略订单</h3>
+                
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <div class="strategy-name">智能风火轮</div>
+                            <div style="font-size:12px;color:#7f8c8d;">MT4-12345678 · EURUSD · H1</div>
+                        </div>
+                        <span class="order-status running">运行中</span>
+                    </div>
+                    <div class="order-details">
+                        <div>
+                            <div class="param-label">手数</div>
+                            <div class="param-value">0.1</div>
+                        </div>
+                        <div>
+                            <div class="param-label">止损</div>
+                            <div class="param-value">50点</div>
+                        </div>
+                        <div>
+                            <div class="param-label">止盈</div>
+                            <div class="param-value">100点</div>
+                        </div>
+                        <div>
+                            <div class="param-label">启动时间</div>
+                            <div class="param-value">2026-01-15</div>
+                        </div>
+                    </div>
+                    <div class="order-action-btns">
+                        <button class="btn-toggle stop" onclick="toggleOrderStatus(this)">停止</button>
+                        <button class="btn-delete" onclick="deleteOrder(this)">删除EA</button>
+                    </div>
+                </div>
+                
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <div class="strategy-name">智能封神</div>
+                            <div style="font-size:12px;color:#7f8c8d;">MT4-87654321 · XAUUSD · M30</div>
+                        </div>
+                        <span class="order-status stopped">停止中</span>
+                    </div>
+                    <div class="order-details">
+                        <div>
+                            <div class="param-label">手数</div>
+                            <div class="param-value">0.05</div>
+                        </div>
+                        <div>
+                            <div class="param-label">止损</div>
+                            <div class="param-value">30点</div>
+                        </div>
+                        <div>
+                            <div class="param-label">止盈</div>
+                            <div class="param-value">60点</div>
+                        </div>
+                        <div>
+                            <div class="param-label">启动时间</div>
+                            <div class="param-value">2026-01-10</div>
+                        </div>
+                    </div>
+                    <div class="order-action-btns">
+                        <button class="btn-toggle start" onclick="toggleOrderStatus(this)">启动</button>
+                        <button class="btn-delete" onclick="deleteOrder(this)">删除EA</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Screen -->
+        <div id="profileScreen" class="app-screen">
+            <div class="profile-header">
+                <div class="profile-avatar">👤</div>
+                <div class="profile-name">用户</div>
+                <div class="profile-email">user@example.com</div>
+                <div class="vip-badge">普通会员</div>
+            </div>
+            
+            <div class="profile-menu">
+                <div class="profile-item" onclick="showScreen('vipScreen')">
+                    <div class="profile-item-left">
+                        <div class="profile-item-icon icon-vip">👑</div>
+                        <div>
+                            <div style="font-weight:600;">开通VIP</div>
+                            <div style="font-size:12px;color:#7f8c8d;">享受更多功能</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+                
+                <div class="profile-item" onclick="showScreen('rechargeScreen')">
+                    <div class="profile-item-left">
+                        <div class="profile-item-icon icon-recharge">💰</div>
+                        <div>
+                            <div style="font-weight:600;">账户充值</div>
+                            <div style="font-size:12px;color:#7f8c8d;">充值账户余额</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+                
+                <div class="profile-item" onclick="showScreen('marketSeatScreen')">
+                    <div class="profile-item-left">
+                        <div class="profile-item-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">🎫</div>
+                        <div>
+                            <div style="font-weight:600;">市场席位</div>
+                            <div style="font-size:12px;color:#7f8c8d;">购买交易席位</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+
+                <div class="profile-item" onclick="showScreen('accountScreen')">
+                    <div class="profile-item-left">
+                        <div class="profile-item-icon icon-settings">📊</div>
+                        <div>
+                            <div style="font-weight:600;">账号管理</div>
+                            <div style="font-size:12px;color:#7f8c8d;">管理交易账号</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+
+                <div class="profile-item" onclick="handleLogout()">
+                    <div class="profile-item-left">
+                        <div class="profile-item-icon icon-logout">🚪</div>
+                        <div>
+                            <div style="font-weight:600;">退出登录</div>
+                            <div style="font-size:12px;color:#7f8c8d;">切换登录账号</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Account Management Screen -->
+        <div id="accountScreen" class="app-screen">
+            <div class="app-header">
+                <div class="menu-toggle" onclick="showScreen('profileScreen')">←</div>
+                <div class="app-title">账号管理</div>
+                <div class="header-actions"></div>
+            </div>
+            
+            <div class="account-list">
+                <h3 class="section-title">交易账号</h3>
+                
+                <div class="account-card">
+                    <div class="account-number">MT4-12345678</div>
+                    <div class="account-info">
+                        <div class="account-balance-info">
+                            <div class="balance-label">账户余额</div>
+                            <div class="balance-amount">$15,000</div>
+                        </div>
+                        <div class="account-balance-info">
+                            <div class="balance-label">浮动盈亏</div>
+                            <div class="balance-amount" style="color:#27ae60;">+$1,250</div>
+                        </div>
+                    </div>
+                    <div class="account-actions">
+                        <button class="btn-account delete" onclick="deleteAccount(this)">删除账号</button>
+                    </div>
+                </div>
+                
+                <div class="account-card">
+                    <div class="account-number">MT4-87654321</div>
+                    <div class="account-info">
+                        <div class="account-balance-info">
+                            <div class="balance-label">账户余额</div>
+                            <div class="balance-amount">$5,000</div>
+                        </div>
+                        <div class="account-balance-info">
+                            <div class="balance-label">浮动盈亏</div>
+                            <div class="balance-amount" style="color:#e74c3c;">-$320</div>
+                        </div>
+                    </div>
+                    <div class="account-actions">
+                        <button class="btn-account delete" onclick="deleteAccount(this)">删除账号</button>
+                    </div>
+                </div>
+                
+                <button class="btn-add-account" onclick="showScreen('addAccountScreen')">
+                    <span>➕</span> 添加交易账号
+                </button>
+
+                <div class="profile-item" onclick="handleLogout()" style="margin-top: 20px;">
+                    <div class="profile-item-left">
+                        <div class="profile-item-icon icon-logout">🚪</div>
+                        <div>
+                            <div style="font-weight:600;">退出登录</div>
+                            <div style="font-size:12px;color:#7f8c8d;">切换登录账号</div>
+                        </div>
+                    </div>
+                    <span>→</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recharge Screen -->
+        <div id="rechargeScreen" class="app-screen">
+            <div class="app-header">
+                <div class="menu-toggle" onclick="showScreen('profileScreen')">←</div>
+                <div class="app-title">账户充值</div>
+                <div class="header-actions"></div>
+            </div>
+            
+            <div class="param-form">
+                <div class="form-group">
+                    <label>选择充值金额</label>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:15px;">
+                        <button class="amount-btn selected" onclick="selectAmount(this,100)">¥100</button>
+                        <button class="amount-btn" onclick="selectAmount(this,500)">¥500</button>
+                        <button class="amount-btn" onclick="selectAmount(this,1000)">¥1000</button>
+                        <button class="amount-btn" onclick="selectAmount(this,2000)">¥2000</button>
+                        <button class="amount-btn" onclick="selectAmount(this,5000)">¥5000</button>
+                        <button class="amount-btn" onclick="selectAmount(this,10000)">¥10000</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>或输入自定义金额</label>
+                    <input type="number" class="form-control" id="customAmount" placeholder="请输入充值金额" min="1" onchange="handleCustomAmount()">
+                </div>
+                
+                <div class="form-group">
+                    <label>选择支付方式</label>
+                    <div class="payment-options">
+                        <div class="payment-option selected" onclick="selectPayment(this, 'alipay')">
+                            <div class="payment-icon" style="background:#1677FF;">🅰️</div>
+                            <div class="payment-info">
+                                <div class="payment-name">支付宝</div>
+                                <div class="payment-desc">推荐使用</div>
+                            </div>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment(this, 'wechat')">
+                            <div class="payment-icon" style="background:#07C160;">💬</div>
+                            <div class="payment-info">
+                                <div class="payment-name">微信支付</div>
+                                <div class="payment-desc">快速便捷</div>
+                            </div>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment(this, 'bankcard')">
+                            <div class="payment-icon" style="background:#FF6B00;">💳</div>
+                            <div class="payment-info">
+                                <div class="payment-name">银行卡</div>
+                                <div class="payment-desc">支持各大银行</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="payment-summary">
+                    <div class="summary-item">
+                        <span>充值金额：</span>
+                        <span id="rechargeAmount">¥100</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>到账金额：</span>
+                        <span id="actualAmount">¥100</span>
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="processRecharge()">立即支付</button>
+                
+                <div style="margin-top:15px;font-size:11px;color:#7f8c8d;text-align:center;">
+                    <p>充值仅用于开通会员或购买市场席位</p>
+                    <p>充值余额不支持提现，请理性消费</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- VIP Screen -->
+        <div id="vipScreen" class="app-screen">
+            <div class="app-header">
+                <div class="menu-toggle" onclick="showScreen('profileScreen')">←</div>
+                <div class="app-title">开通VIP</div>
+                <div class="header-actions"></div>
+            </div>
+            
+            <div class="vip-container">
+                <div class="vip-banner">
+                    <h3>👑 尊享VIP会员</h3>
+                    <p>解锁全部高级功能，享受专属特权</p>
+                </div>
+                
+                <h3 class="section-title">选择套餐</h3>
+                
+                <div class="vip-packages">
+                    <div class="vip-package" onclick="selectVipPackage(this, 'month')">
+                        <div class="package-header">
+                            <div class="package-name">月卡</div>
+                            <div class="package-tag">最灵活</div>
+                        </div>
+                        <div class="package-price">
+                            <span class="price-amount">¥99</span>
+                            <span class="price-unit">/月</span>
+                        </div>
+                        <div class="package-features">
+                            <div class="feature-item">✓ 使用所有策略</div>
+                            <div class="feature-item">✓ 无限制订单数</div>
+                            <div class="feature-item">✓ 优先技术支持</div>
+                            <div class="feature-item">✓ 专属客服</div>
+                        </div>
+                        <button class="btn-vip-select">选择此套餐</button>
+                    </div>
+                    
+                    <div class="vip-package recommended" onclick="selectVipPackage(this, 'quarter')">
+                        <div class="recommended-badge">推荐</div>
+                        <div class="package-header">
+                            <div class="package-name">季卡</div>
+                            <div class="package-tag">超值</div>
+                        </div>
+                        <div class="package-price">
+                            <span class="price-amount">¥267</span>
+                            <span class="price-unit">/季</span>
+                            <span class="price-save">省¥30</span>
+                        </div>
+                        <div class="package-features">
+                            <div class="feature-item">✓ 使用所有策略</div>
+                            <div class="feature-item">✓ 无限制订单数</div>
+                            <div class="feature-item">✓ 优先技术支持</div>
+                            <div class="feature-item">✓ 专属客服</div>
+                            <div class="feature-item">✓ 策略参数优化</div>
+                        </div>
+                        <button class="btn-vip-select">选择此套餐</button>
+                    </div>
+                    
+                    <div class="vip-package" onclick="selectVipPackage(this, 'year')">
+                        <div class="package-header">
+                            <div class="package-name">年卡</div>
+                            <div class="package-tag">最划算</div>
+                        </div>
+                        <div class="package-price">
+                            <span class="price-amount">¥899</span>
+                            <span class="price-unit">/年</span>
+                            <span class="price-save">省¥289</span>
+                        </div>
+                        <div class="package-features">
+                            <div class="feature-item">✓ 使用所有策略</div>
+                            <div class="feature-item">✓ 无限制订单数</div>
+                            <div class="feature-item">✓ 优先技术支持</div>
+                            <div class="feature-item">✓ 专属客服</div>
+                            <div class="feature-item">✓ 策略参数优化</div>
+                            <div class="feature-item">✓ 新策略优先体验</div>
+                            <div class="feature-item">✓ 1对1策略指导</div>
+                        </div>
+                        <button class="btn-vip-select">选择此套餐</button>
+                    </div>
+                </div>
+                
+                <div style="margin-top:15px;padding:15px;background:#fff3cd;border-radius:10px;">
+                    <h5 style="color:#856404;margin-bottom:10px;font-size:14px;">VIP专属权益</h5>
+                    <ul style="padding-left:20px;color:#856404;font-size:12px;margin:0;">
+                        <li>解锁全部交易策略</li>
+                        <li>不限订单数量和账户数量</li>
+                        <li>7x24小时专属客服支持</li>
+                        <li>策略参数自动优化</li>
+                        <li>新策略优先体验权限</li>
+                        <li>专属交易指导服务</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Market Seat Screen -->
+        <div id="marketSeatScreen" class="app-screen">
+            <div class="app-header">
+                <div class="menu-toggle" onclick="showScreen('profileScreen')">←</div>
+                <div class="app-title">市场席位</div>
+                <div class="header-actions"></div>
+            </div>
+            
+            <div class="market-seat-container">
+                <h3 class="section-title">交易席位套餐</h3>
+                
+                <div class="seat-packages">
+                    <div class="seat-package" onclick="selectSeatPackage(this, 'basic')">
+                        <div class="package-header">
+                            <div class="package-name">基础席位</div>
+                        </div>
+                        <div class="package-price">
+                            <span class="price-amount">¥299</span>
+                            <span class="price-unit">/月</span>
+                        </div>
+                        <div class="package-features">
+                            <div class="feature-item">✓ 支持1个交易账户</div>
+                            <div class="feature-item">✓ 标准执行速度</div>
+                            <div class="feature-item">✓ 基础市场数据</div>
+                            <div class="feature-item">✓ 每日交易报告</div>
+                        </div>
+                        <button class="btn-seat-select">选择此套餐</button>
+                    </div>
+                    
+                    <div class="seat-package recommended" onclick="selectSeatPackage(this, 'pro')">
+                        <div class="recommended-badge">热门</div>
+                        <div class="package-header">
+                            <div class="package-name">专业席位</div>
+                        </div>
+                        <div class="package-price">
+                            <span class="price-amount">¥599</span>
+                            <span class="price-unit">/月</span>
+                        </div>
+                        <div class="package-features">
+                            <div class="feature-item">✓ 支持5个交易账户</div>
+                            <div class="feature-item">✓ 极速执行通道</div>
+                            <div class="feature-item">✓ 高级市场数据</div>
+                            <div class="feature-item">✓ 实时交易报告</div>
+                            <div class="feature-item">✓ 优先订单处理</div>
+                        </div>
+                        <button class="btn-seat-select">选择此套餐</button>
+                    </div>
+                    
+                    <div class="seat-package" onclick="selectSeatPackage(this, 'enterprise')">
+                        <div class="package-header">
+                            <div class="package-name">企业席位</div>
+                        </div>
+                        <div class="package-price">
+                            <span class="price-amount">¥1299</span>
+                            <span class="price-unit">/月</span>
+                        </div>
+                        <div class="package-features">
+                            <div class="feature-item">✓ 不限交易账户数量</div>
+                            <div class="feature-item">✓ 专线执行通道</div>
+                            <div class="feature-item">✓ 全部市场数据</div>
+                            <div class="feature-item">✓ 定制交易报告</div>
+                            <div class="feature-item">✓ 专属客户经理</div>
+                            <div class="feature-item">✓ API接口支持</div>
+                        </div>
+                        <button class="btn-seat-select">选择此套餐</button>
+                    </div>
+                </div>
+                
+                <div style="margin-top:15px;padding:15px;background:#e3f2fd;border-radius:10px;">
+                    <h5 style="color:#0d47a1;margin-bottom:10px;font-size:14px;">席位权益说明</h5>
+                    <ul style="padding-left:20px;color:#0d47a1;font-size:12px;margin:0;">
+                        <li>市场席位是使用自动交易的必要条件</li>
+                        <li>不同席位支持的账户数量和功能不同</li>
+                        <li>购买后立即生效，可随时升级或降级</li>
+                        <li>席位费用按月自动续费，可随时取消</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Add Account Screen -->
+        <div id="addAccountScreen" class="app-screen">
+            <div class="app-header">
+                <div class="menu-toggle" onclick="showScreen('accountScreen')">←</div>
+                <div class="app-title">添加账号</div>
+                <div class="header-actions"></div>
+            </div>
+            
+            <div class="param-form">
+                <div class="form-group">
+                    <label>交易平台</label>
+                    <select class="form-control">
+                        <option value="mt4">MT4</option>
+                        <option value="mt5">MT5</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>服务器地址</label>
+                    <input type="text" class="form-control" placeholder="例如：broker.com">
+                </div>
+                <div class="form-group">
+                    <label>账号</label>
+                    <input type="text" class="form-control" placeholder="请输入交易账号">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" class="form-control" placeholder="请输入交易密码">
+                </div>
+                <button class="btn-primary" onclick="addAccount()">添加账号</button>
+            </div>
+        </div>
+        
+        <!-- Strategy Guide Screen -->
+        <div id="strategyGuideScreen" class="app-screen">
+            <div class="app-header">
+                <div class="menu-toggle" onclick="toggleSidebar()">☰</div>
+                <div class="app-title">策略指导</div>
+                <div class="header-actions"></div>
+            </div>
+            
+            <div class="strategy-guide">
+                <h3 class="section-title">策略运行指导</h3>
+                
+                <div class="table-responsive">
+                    <table class="guide-table">
+                        <thead>
+                            <tr>
+                                <th>名称</th>
+                                <th>周一</th>
+                                <th>周二</th>
+                                <th>周三</th>
+                                <th>周四</th>
+                                <th>周五</th>
+                                <th>注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="font-weight:bold;">智能风火轮</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-stop">✗</td>
+                                <td style="text-align:left;padding-left:10px;">$10,000+,H1时区</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:bold;">智能火尖枪</td>
+                                <td class="status-stop">✗</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-conditional">?</td>
+                                <td class="status-stop">✗</td>
+                                <td style="text-align:left;padding-left:10px;">$10,000+,M1时区</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:bold;">智能混天绫</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-stop">✗</td>
+                                <td class="status-conditional">?</td>
+                                <td class="status-conditional">?</td>
+                                <td class="status-ok">✓</td>
+                                <td style="text-align:left;padding-left:10px;">$2,000+,单边系统</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight:bold;">智能封神</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-ok">✓</td>
+                                <td class="status-ok">✓</td>
+                                <td style="text-align:left;padding-left:10px;">$2,000+,M30时区</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="margin-top:20px;padding:15px;background:#f8f9fa;border-radius:10px;">
+                    <h5 style="color:var(--primary-color);margin-bottom:10px;">符号说明</h5>
+                    <ul style="padding-left:20px;color:#7f8c8d;font-size:13px;">
+                        <li><span style="color:var(--success-color);">✓ 可运行</span></li>
+                        <li><span style="color:var(--danger-color);">✗ 禁止运行</span></li>
+                        <li><span style="color:var(--accent-color);">? 有数据时可运行</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation - Hidden by default, shown after login -->
+        <div class="bottom-nav" id="bottomNav" style="display: none;">
+            <div class="nav-item active" onclick="showScreen('homeScreen')">
+                <i>📊</i>
+                <span>首页</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('strategyScreen')">
+                <i>🤖</i>
+                <span>策略</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('orderScreen')">
+                <i>📋</i>
+                <span>订单</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('strategyGuideScreen')">
+                <i>📖</i>
+                <span>指导</span>
+            </div>
+            <div class="nav-item" onclick="showScreen('profileScreen')">
+                <i>👤</i>
+                <span>我的</span>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>🤖 汇友掌中宝</h3>
+            </div>
+            <div class="menu-item" onclick="navigateTo('homeScreen')">
+                <i>📊</i>
+                <span>首页</span>
+            </div>
+            <div class="menu-item" onclick="navigateTo('strategyScreen')">
+                <i>🤖</i>
+                <span>汇金智能</span>
+            </div>
+            <div class="menu-item" onclick="navigateTo('orderScreen')">
+                <i>📋</i>
+                <span>订单管理</span>
+            </div>
+            <div class="menu-item" onclick="navigateTo('strategyGuideScreen')">
+                <i>📖</i>
+                <span>策略指导</span>
+            </div>
+            <div class="menu-item" onclick="navigateTo('profileScreen')">
+                <i>👤</i>
+                <span>个人中心</span>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Current screen management
+        let currentScreen = 'loginScreen';
+        let priceChart = null;
+        let selectedStrategy = '';
+        
+        // Strategy data
+        const strategies = {
+            '智能风火轮': { minBalance: 10000, recommendedTimeframe: 'H1' },
+            '智能火尖枪': { minBalance: 10000, recommendedTimeframe: 'M1' },
+            '智能混天绫': { minBalance: 2000, recommendedTimeframe: 'M15' },
+            '智能封神': { minBalance: 2000, recommendedTimeframe: 'M30' }
+        };
+        
+        // Screen management for authentication (login/register only)
+        function showAuthScreen(screenId) {
+            console.log('切换到认证界面:', screenId);
+            
+            // 隐藏所有app-screen（通过CSS类控制）
+            const appScreens = document.querySelectorAll('.app-screen');
+            appScreens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // 隐藏所有auth-screen（通过CSS类控制）
+            const authScreens = document.querySelectorAll('.auth-screen');
+            authScreens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // 显示目标认证界面（通过CSS类控制）
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+                console.log('认证界面显示成功:', screenId);
+            } else {
+                console.error('找不到认证界面:', screenId);
+                return;
+            }
+            
+            // 隐藏底部导航
+            const bottomNav = document.getElementById('bottomNav');
+            if (bottomNav) {
+                bottomNav.style.display = 'none';
+            }
+            
+            currentScreen = screenId;
+        }
+        
+        // Screen management for app screens (after login)
+        function showScreen(screenId) {
+            console.log('切换到界面:', screenId);
+            
+            // 隐藏所有auth-screen（通过CSS类控制）
+            const authScreens = document.querySelectorAll('.auth-screen');
+            authScreens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // 隐藏所有app-screen（通过CSS类控制）
+            const appScreens = document.querySelectorAll('.app-screen');
+            appScreens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // 显示目标界面（通过CSS类控制）
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+                console.log('界面显示成功:', screenId);
+            } else {
+                console.error('找不到界面:', screenId);
+                return;
+            }
+            
+            currentScreen = screenId;
+            
+            // 显示底部导航
+            const bottomNav = document.getElementById('bottomNav');
+            if (bottomNav) {
+                bottomNav.style.display = 'flex';
+                console.log('底部导航已显示');
+            }
+            
+            // 更新底部导航状态
+            updateBottomNav(screenId);
+            
+            // 关闭侧边栏
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar) sidebar.classList.remove('open');
+            if (overlay) overlay.classList.remove('active');
+            
+            // 如果是首页，初始化图表
+            if (screenId === 'homeScreen' && !priceChart) {
+                console.log('准备初始化图表...');
+                setTimeout(() => {
+                    initChart();
+                }, 200);
+            }
+        }
+        
+        function updateBottomNav(screenId) {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            
+            const screenToNavMap = {
+                'homeScreen': 0,
+                'strategyScreen': 1,
+                'orderScreen': 2,
+                'strategyGuideScreen': 3,
+                'profileScreen': 4
+            };
+            
+            const navIndex = screenToNavMap[screenId];
+            if (navIndex !== undefined && navItems[navIndex]) {
+                navItems[navIndex].classList.add('active');
+            }
+        }
+        
+        // Sidebar management
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+        
+        function navigateTo(screenId) {
+            showScreen(screenId);
+        }
+        
+        // Authentication
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                alert('请填写邮箱和密码');
+                return;
+            }
+
+            try {
+                // 首先检查localStorage中的用户数据
+                let localUsers = JSON.parse(localStorage.getItem('users') || '[]');
+                let user = localUsers.find(u => u.email === email && u.password === password);
+
+                // 如果localStorage中找不到，再从JSON文件读取
+                if (!user) {
+                    try {
+                        const response = await fetch('app_users.json');
+                        const data = await response.json();
+                        const jsonUsers = data.users;
+                        user = jsonUsers.find(u => u.email === email && u.password === password);
+                    } catch (fetchError) {
+                        console.log('无法读取JSON文件，仅使用本地存储数据');
+                    }
+                }
+
+                if (user) {
+                    // Store user info
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+
+                    // Update profile screen with user info
+                    updateProfile(user);
+
+                    // Hide login screen first
+                    document.getElementById('loginScreen').classList.remove('active');
+
+                    // Show home screen after login (this will show bottom nav automatically)
+                    showScreen('homeScreen');
+
+                    // Show success message after screen change
+                    setTimeout(() => {
+                        alert('登录成功！');
+                    }, 300);
+                } else {
+                    alert('邮箱或密码错误');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('登录失败，请重试');
+            }
+        }
+        
+        function updateProfile(user) {
+            const profileEmail = document.querySelector('.profile-email');
+            const profileName = document.querySelector('.profile-name');
+            const vipBadge = document.querySelector('.vip-badge');
+            
+            if (profileEmail) profileEmail.textContent = user.email;
+            if (profileName) profileName.textContent = user.nickname || '用户';
+            if (vipBadge) {
+                vipBadge.textContent = user.isVip ? 'VIP会员' : '普通会员';
+                vipBadge.style.background = user.isVip ? 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' : 'var(--accent-color)';
+            }
+        }
+        
+        function handleRegister() {
+            const phone = document.getElementById('registerPhone').value;
+            const email = document.getElementById('registerEmail').value;
+            const code = document.getElementById('registerCode').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // 手机号格式验证
+            if (!phone) {
+                alert('请输入手机号码');
+                return;
+            }
+            
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                alert('请输入正确的11位手机号码');
+                return;
+            }
+            
+            // 邮箱格式验证
+            if (!email) {
+                alert('请输入邮箱地址');
+                return;
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('请输入正确的邮箱格式');
+                return;
+            }
+            
+            // 验证码验证
+            if (!code) {
+                alert('请输入验证码');
+                return;
+            }
+            
+            if (code.length !== 6 || !/^\d{6}$/.test(code)) {
+                alert('请输入正确的6位数字验证码');
+                return;
+            }
+            
+            // 密码验证
+            if (!password) {
+                alert('请输入密码');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('密码至少6位字符');
+                return;
+            }
+            
+            // 密码强度验证
+            if (!/(?=.*[a-zA-Z])(?=.*\d)/.test(password)) {
+                alert('密码必须包含字母和数字');
+                return;
+            }
+            
+            // 确认密码验证
+            if (!confirmPassword) {
+                alert('请确认密码');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('两次密码输入不一致');
+                return;
+            }
+            
+            // 模拟注册成功
+            const newUser = {
+                phone: phone,
+                email: email,
+                password: password,
+                nickname: phone, // 默认昵称为手机号
+                isVip: false,
+                createTime: new Date().toISOString()
+            };
+            
+            // 存储用户信息
+            try {
+                let users = JSON.parse(localStorage.getItem('users') || '[]');
+                // 检查手机号是否已存在
+                if (users.some(u => u.phone === phone)) {
+                    alert('该手机号已注册，请直接登录');
+                    return;
+                }
+                users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('currentUser', JSON.stringify(newUser));
+                
+                // Auto login after registration - go to home screen
+                document.getElementById('registerScreen').classList.remove('active');
+                setTimeout(() => {
+                    showScreen('homeScreen');
+                    alert('注册成功！');
+                    updateProfile(newUser);
+                }, 200);
+            } catch (error) {
+                console.error('注册失败:', error);
+                alert('注册失败，请重试');
+            }
+        }
+        
+        function sendVerificationCode() {
+            const phone = document.getElementById('registerPhone').value;
+            const email = document.getElementById('registerEmail').value;
+            
+            // 手机号验证
+            if (!phone) {
+                alert('请先输入手机号码');
+                return;
+            }
+            
+            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                alert('请输入正确的11位手机号码');
+                return;
+            }
+            
+            // 邮箱验证
+            if (!email) {
+                alert('请先输入邮箱地址');
+                return;
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('请输入正确的邮箱格式');
+                return;
+            }
+            
+            // 生成6位数字验证码
+            const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            // 将验证码存储到localStorage，方便测试
+            localStorage.setItem('verificationCode', verificationCode);
+            localStorage.setItem('verificationPhone', phone);
+            localStorage.setItem('verificationEmail', email);
+            
+            // 禁用按钮60秒
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = '已发送';
+            let countdown = 60;
+            
+            const timer = setInterval(() => {
+                countdown--;
+                btn.textContent = `${countdown}秒后重发`;
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    btn.textContent = '获取验证码';
+                }
+            }, 1000);
+            
+            // 同时显示验证码给用户（方便测试）
+            alert(`验证码已生成：${verificationCode}\n\n在实际生产环境中，此验证码会发送到手机：${phone}\n\n请使用此验证码完成注册。`);
+        }
+        
+        function handleLogout() {
+            if (confirm('确定要退出登录吗？')) {
+                showScreen('loginScreen');
+            }
+        }
+        
+        // Chart initialization
+        function initChart() {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            
+            // Generate sample data
+            const labels = [];
+            const data = [];
+            let price = 1.0850;
+            
+            for (let i = 0; i < 50; i++) {
+                const date = new Date();
+                date.setHours(date.getHours() - (50 - i));
+                labels.push(date.getHours() + ':00');
+                
+                price += (Math.random() - 0.5) * 0.002;
+                data.push(price.toFixed(4));
+            }
+            
+            priceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'EUR/USD',
+                        data: data,
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                maxTicksLimit: 8,
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        },
+                        y: {
+                            display: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+        
+        function updateChart() {
+            if (priceChart) {
+                priceChart.update();
+            }
+        }
+        
+        // Tab selection for timeframe
+        let currentTimeframe = 'M30';
+        let currentSymbol = 'EURUSD';
+        
+        function selectTimeframe(element, timeframe) {
+            // Remove active class from all timeframe tabs
+            document.querySelectorAll('.tab-container:nth-child(1) .tab-item').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to selected tab
+            element.classList.add('active');
+            
+            // Update current timeframe
+            currentTimeframe = timeframe;
+            document.getElementById('currentTimeframe').textContent = timeframe;
+            
+            // Update chart
+            updateChart();
+        }
+        
+        // Tab selection for symbol
+        function selectSymbol(element, symbol) {
+            // Remove active class from all symbol tabs
+            document.querySelectorAll('.tab-container:nth-child(2) .tab-item').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to selected tab
+            element.classList.add('active');
+            
+            // Update current symbol
+            currentSymbol = symbol;
+            document.getElementById('currentSymbol').textContent = symbol;
+            
+            // Update chart
+            updateChart();
+        }
+        
+        // Strategy management
+        function showStrategyParams(strategyName) {
+            selectedStrategy = strategyName;
+            const strategy = strategies[strategyName];
+            
+            document.getElementById('strategyTitle').textContent = strategyName + ' - 参数设置';
+            document.getElementById('minBalanceText').textContent = `账户资金低于$${strategy.minBalance}无法运行此策略！`;
+            document.getElementById('paramTimeframe').value = strategy.recommendedTimeframe;
+            
+            showScreen('strategyParamsScreen');
+        }
+        
+        function selectAccount(element, accountId) {
+            document.querySelectorAll('.account-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            element.querySelector('input[type="radio"]').checked = true;
+        }
+        
+        function submitStrategyOrder() {
+            alert(`策略"${selectedStrategy}"订单已成功提交！`);
+            showScreen('orderScreen');
+        }
+        
+        // Order management
+        function toggleOrderStatus(button) {
+            const statusElement = button.closest('.order-card').querySelector('.order-status');
+            
+            if (button.classList.contains('stop')) {
+                statusElement.textContent = '停止中';
+                statusElement.classList.remove('running');
+                statusElement.classList.add('stopped');
+                button.textContent = '启动';
+                button.classList.remove('stop');
+                button.classList.add('start');
+            } else {
+                statusElement.textContent = '运行中';
+                statusElement.classList.remove('stopped');
+                statusElement.classList.add('running');
+                button.textContent = '停止';
+                button.classList.remove('start');
+                button.classList.add('stop');
+            }
+        }
+        
+        function deleteOrder(button) {
+            if (confirm('确定要删除此策略订单吗？删除后需要重新创建订单才能启动策略。')) {
+                button.closest('.order-card').remove();
+            }
+        }
+        
+        // Account management
+        function deleteAccount(button) {
+            if (confirm('确定要删除此交易账号吗？')) {
+                button.closest('.account-card').remove();
+            }
+        }
+        
+        function addAccount() {
+            alert('账号添加成功！');
+            showScreen('accountScreen');
+        }
+        
+        // Recharge functionality
+        let selectedAmount = 100;
+        let selectedPaymentMethod = 'alipay';
+        
+        function selectAmount(button, amount) {
+            document.querySelectorAll('.amount-btn').forEach(btn => btn.classList.remove('selected'));
+            button.classList.add('selected');
+            selectedAmount = amount;
+            document.getElementById('customAmount').value = '';
+            updateRechargeSummary();
+        }
+        
+        function handleCustomAmount() {
+            const customAmount = document.getElementById('customAmount').value;
+            if (customAmount && customAmount > 0) {
+                selectedAmount = parseFloat(customAmount);
+                document.querySelectorAll('.amount-btn').forEach(btn => btn.classList.remove('selected'));
+                updateRechargeSummary();
+            }
+        }
+        
+        function selectPayment(element, method) {
+            document.querySelectorAll('.payment-option').forEach(option => option.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedPaymentMethod = method;
+        }
+        
+        function updateRechargeSummary() {
+            document.getElementById('rechargeAmount').textContent = '¥' + selectedAmount;
+            document.getElementById('actualAmount').textContent = '¥' + selectedAmount;
+        }
+        
+        function processRecharge() {
+            const paymentMethodNames = {
+                'alipay': '支付宝',
+                'wechat': '微信支付',
+                'bankcard': '银行卡'
+            };
+            
+            alert(`正在跳转到${paymentMethodNames[selectedPaymentMethod]}支付...\n\n充值金额：¥${selectedAmount}`);
+            
+            // 模拟支付成功
+            setTimeout(() => {
+                alert('支付成功！\n充值金额：¥' + selectedAmount);
+                showScreen('profileScreen');
+            }, 1500);
+        }
+        
+        // VIP functionality
+        let selectedVipPackage = null;
+        
+        function selectVipPackage(element, packageType) {
+            document.querySelectorAll('.vip-package').forEach(pkg => pkg.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedVipPackage = packageType;
+            
+            // 自动跳转到支付页面
+            setTimeout(() => {
+                const prices = {
+                    'month': 99,
+                    'quarter': 267,
+                    'year': 899
+                };
+                
+                selectedAmount = prices[packageType];
+                showScreen('rechargeScreen');
+                document.getElementById('rechargeAmount').textContent = '¥' + selectedAmount;
+                document.getElementById('actualAmount').textContent = '¥' + selectedAmount;
+            }, 300);
+        }
+        
+        // Market Seat functionality
+        let selectedSeatPackage = null;
+        
+        function selectSeatPackage(element, packageType) {
+            document.querySelectorAll('.seat-package').forEach(pkg => pkg.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedSeatPackage = packageType;
+            
+            // 自动跳转到支付页面
+            setTimeout(() => {
+                const prices = {
+                    'basic': 299,
+                    'pro': 599,
+                    'enterprise': 1299
+                };
+                
+                selectedAmount = prices[packageType];
+                showScreen('rechargeScreen');
+                document.getElementById('rechargeAmount').textContent = '¥' + selectedAmount;
+                document.getElementById('actualAmount').textContent = '¥' + selectedAmount;
+            }, 300);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide bottom nav initially
+            document.getElementById('bottomNav').style.display = 'none';
+            
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                try {
+                    const user = JSON.parse(savedUser);
+                    updateProfile(user);
+                    showScreen('homeScreen');
+                    document.getElementById('bottomNav').style.display = 'flex';
+                } catch (e) {
+                    localStorage.removeItem('currentUser');
+                }
+            }
+        });
+        
+        // 注册Service Worker (PWA支持)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(function(registration) {
+                        console.log('Service Worker注册成功: ', registration.scope);
+                    }, function(err) {
+                        console.log('Service Worker注册失败: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

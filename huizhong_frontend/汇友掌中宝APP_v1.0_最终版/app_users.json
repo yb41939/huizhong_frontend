@@ -1,0 +1,12 @@
+{
+  "users": [
+    {
+      "email": "yc4139@126.com",
+      "password": "123456",
+      "nickname": "用户",
+      "registerDate": "2026-01-17",
+      "isVip": false,
+      "balance": 0
+    }
+  ]
+}
